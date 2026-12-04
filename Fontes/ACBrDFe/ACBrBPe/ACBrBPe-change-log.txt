@@ -45,6 +45,17 @@ Símbolo : Significado
 [*]     : Recurso modificado/melhorado
 [-]     : Correção de Bug (assim esperamos)
 
+03/12/2026
+-- ACBrBPeXmlWriter, ACBrBPeConfiguracoes --
+[+] Ajuste configuração para considerar o novo valor fggSomentegIBSCBS para a propriedade GerargIBSCBSEgTribSN.
+  Por: Diego Folieni 
+
+02/12/2026
+-- ACBrBPeConfiguracoes/ACBrBPeXmlWriter --
+[*] Alterado o valor padrão da propriedade GerargIBSCBSEgTribSN de fggSempre para
+    fggPelasRegrasNT.
+  Por: Italo Giurizzato Junior
+
 01/12/2026
 -- ACBrBPeBilhetes/ACBrBPeConfiguracoes/ACBrBPeXmlWriter --
 [*] Acrescentado nas propriedades de configuração Geral a propriedade GerarGIBSCBSEgTribSN e 

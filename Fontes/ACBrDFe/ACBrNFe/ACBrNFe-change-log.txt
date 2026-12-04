@@ -43,6 +43,29 @@ Símbolo : Significado
 [+]     : Novo recurso
 [*]     : Recurso modificado/melhorado
 [-]     : Correção de Bug (assim esperamos)
+03/12/2026
+-- ACBrNFeDANFeFPDFRTC --
+[-] ACBR-10373 - DANFE da Reforma Tributária (FPDF): a orientação retrato/paisagem passa a seguir o mesmo comportamento do DANFE clássico (FPDF).
+   Por: Daniel de Morais InfoCotidiano
+
+03/12/2026
+-- ACBrNFe.EventoClass --
+[*] ACBr 10197 - Inclusão dos enumerados teVinculoPgto e teCancVinculoPgto no case das funções: 
+    getDescEvento e DescricaoTipoEvento.
+  Por: marcelo_idealizesistemas
+-- ACBrNFeXmlWriter, ACBrNFeConfiguracoes --
+[+] Ajuste configuração para considerar o novo valor fggSomentegIBSCBS para a propriedade GerargIBSCBSEgTribSN.
+  Por: Diego Folieni
+
+02/12/2026
+-- ACBrNFe.Conversao/pcnConversaoNFe --
+[*] Removido os tipos: TtpNFCredito e TtpNFCreditoArrayStrings e as funções: tpNFCreditoToStr e
+    StrTotpNFCredito, por ter sido movidas para na unit ACBrDFe.Conversao
+  Por: Italo Giurizzato Junior
+-- ACBrNFeConfiguracoes/ACBrNFe.XmlWriter --
+[*] Alterado o valor padrão da propriedade GerargIBSCBSEgTribSN de fggSempre para
+    fggPelasRegrasNT.
+  Por: Italo Giurizzato Junior
 
 01/12/2026
 -- ACBrNFeConfiguracoes/ACBrNFeNotasFiscais/ACBrNFe.Classes/ACBrNFe.XmlWriter --
