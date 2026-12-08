@@ -1240,7 +1240,7 @@ begin
   begin
     NFSe.ConstrucaoCivil.CodigoObra := AINIRec.ReadString(sSecao, 'CodigoObra', '');
     NFSe.ConstrucaoCivil.inscImobFisc := AINIRec.ReadString(sSecao, 'inscImobFisc', '');
-    NFSe.ConstrucaoCivil.Cib := AINIRec.ReadInteger(sSecao, 'Cib', 0);
+    NFSe.ConstrucaoCivil.Cib := AINIRec.ReadString(sSecao, 'Cib', '');
     NFSe.ConstrucaoCivil.Art := AINIRec.ReadString(sSecao, 'Art', '');
     NFSe.ConstrucaoCivil.infobrasopcao := AINIRec.ReadInteger(sSecao, 'ObrasOpcao', 0);
 
@@ -1929,6 +1929,7 @@ begin
 
     gIBSCBS.CST := StrToCSTIBSCBS(sValor);
     gIBSCBS.cClassTrib := AINIRec.ReadString(sSecao, 'cClassTrib', '');
+    gIBSCBS.DescricaoCST := AINIRec.ReadString(sSecao, 'DescricaoCST', '');
 
     sValor := AINIRec.ReadString(sSecao, 'cCredPres', '');
     if sValor <> '' then

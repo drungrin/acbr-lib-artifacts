@@ -75,6 +75,7 @@ implementation
 
 uses
   ACBrUtil.Strings,
+  ACBrDFeUtil,
   ACBrConsts;
 
 //==============================================================================
@@ -142,7 +143,7 @@ begin
   if ANif <> '' then
     Result := Trim(ANif)
   else
-    Result := OnlyNumber(ACpfCnpj);
+    Result := RemoverLiteralChave(ACpfCnpj);
 end;
 
 function TNFSeW_Keep.GerarTomador: TACBrJSONObject;
@@ -160,7 +161,7 @@ begin
       Result.AddPair('nif', IdentificacaoTomador.Nif)
     else
     if IdentificacaoTomador.CpfCnpj <> '' then
-      Result.AddPair('cpf_cnpj', OnlyNumber(IdentificacaoTomador.CpfCnpj))
+      Result.AddPair('cpf_cnpj', RemoverLiteralChave(IdentificacaoTomador.CpfCnpj))
     else
       Result.AddPair('nao_nif',
                      StrToIntDef(NaoNIFToStr(IdentificacaoTomador.cNaoNIF), 0));
@@ -341,8 +342,8 @@ begin
   begin
     AJson.AddPair('obra_codigo', CodigoObra, False);
 
-    if Cib > 0 then
-      AJson.AddPair('obra_cib', Poem_Zeros(Cib, 8));
+    if Cib <> '' then
+      AJson.AddPair('obra_cib', Cib);
   end;
 
   with NFSe.Servico.Evento do
@@ -361,7 +362,7 @@ begin
   if (NFSe.Servico.Evento.xNome <> '') and (NFSe.Servico.Evento.idAtvEvt = '') then
     GerarEnderecoServico(AJson, NFSe.Servico.Evento.Endereco)
   else
-  if (NFSe.ConstrucaoCivil.CodigoObra = '') and (NFSe.ConstrucaoCivil.Cib = 0) and
+  if (NFSe.ConstrucaoCivil.CodigoObra = '') and (NFSe.ConstrucaoCivil.Cib <> '') and
      (NFSe.ConstrucaoCivil.Endereco.Endereco <> '') then
     GerarEnderecoServico(AJson, NFSe.ConstrucaoCivil.Endereco);
 end;

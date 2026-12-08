@@ -1420,7 +1420,7 @@ type
     FTipo: Integer;
     FReformaCivil: TnfseSimNao;
     FLocalConstrucao: string;
-    FCib: Integer;
+    FCib: string;
     FDataInicio: TDateTime;
     Finfobrasopcao: Integer;
   public
@@ -1446,7 +1446,7 @@ type
     property ReformaCivil: TnfseSimNao read FReformaCivil write FReformaCivil;
     { LocalConstrucao ser trocado por Endereco da classe TEndereco}
     property LocalConstrucao: string read FLocalConstrucao write FLocalConstrucao;
-    property Cib: Integer read FCib write FCib;
+    property Cib: string read FCib write FCib;
 
     // Provedor Conam
     property DataInicio: TDateTime read FDataInicio write FDataInicio;
@@ -2120,6 +2120,7 @@ type
   TgIBSCBS = class(TObject)
   private
     FCST: TCSTIBSCBS;
+    FDescricaoCST: string;
     FcClassTrib: string;
     FcCredPres: TcCredPres;
     FgTribRegular: TgTribRegular;
@@ -2129,6 +2130,8 @@ type
     destructor Destroy; override;
 
     property CST: TCSTIBSCBS read FCST write FCST;
+    // Sintese
+    property DescricaoCST: string read FDescricaoCST write FDescricaoCST;
     property cClassTrib: string read FcClassTrib write FcClassTrib;
     property cCredPres: TcCredPres read FcCredPres write FcCredPres;
     property gTribRegular: TgTribRegular read FgTribRegular write FgTribRegular;

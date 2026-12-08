@@ -178,7 +178,7 @@ begin
     Result.AppendChild(AddNode(tcInt, '#53', 'ReformaCivil', 1, 15, 0,
              FpAOwner.SimNaoToStr(NFSe.ConstrucaoCivil.ReformaCivil), DSC_ART));
 
-    Result.AppendChild(AddNode(tcInt, '#55', 'Cib', 1, 50, 0,
+    Result.AppendChild(AddNode(tcStr, '#55', 'Cib', 1, 50, 0,
                                             NFSe.ConstrucaoCivil.Cib, DSC_CIB));
 
     Result.AppendChild(AddNode(tcStr, '#56', 'EstadoObra', 1, 2, 0,
@@ -644,7 +644,7 @@ begin
     AINIRec.WriteString(lSecao, 'CodigoObra', NFSe.ConstrucaoCivil.CodigoObra);
     AINIRec.WriteString(lSecao, 'Art', NFSe.ConstrucaoCivil.Art);
     AINIRec.WriteString(lSecao, 'ReformaCivil', FpAOwner.SimNaoToStr(NFSe.ConstrucaoCivil.ReformaCivil));
-    AINIRec.WriteInteger(lSecao, 'Cib', NFSe.ConstrucaoCivil.Cib);
+    AINIRec.WriteString(lSecao, 'Cib', NFSe.ConstrucaoCivil.Cib);
     AINIRec.WriteString(lSecao, 'UF', NFSe.ConstrucaoCivil.Endereco.UF);
     AINIRec.WriteString(lSecao, 'CodigoMunicipio', NFSe.ConstrucaoCivil.Endereco.CodigoMunicipio);
     AINIRec.WriteString(lSecao, 'Logradouro', NFSe.ConstrucaoCivil.Endereco.Endereco);
@@ -718,19 +718,19 @@ begin
   Valores.AppendChild(AddNode(tcDe2, '#29', 'IbsMunicipal', 1, 5, 1,
                                          NFSe.IBSCBS.valores.IbsMunicipal, ''));
 
-  Valores.AppendChild(AddNode(tcDe2, '#29', 'ValorIbsMunicipal', 1, 15, 1,
+  Valores.AppendChild(AddNode(tcDe4, '#29', 'ValorIbsMunicipal', 1, 15, 1,
                                     NFSe.IBSCBS.valores.ValorIbsMunicipal, ''));
 
   Valores.AppendChild(AddNode(tcDe2, '#29', 'IbsEstadual', 1, 5, 1,
                                           NFSe.IBSCBS.valores.IbsEstadual, ''));
 
-  Valores.AppendChild(AddNode(tcDe2, '#29', 'ValorIbsEstadual', 1, 15, 1,
+  Valores.AppendChild(AddNode(tcDe4, '#29', 'ValorIbsEstadual', 1, 15, 1,
                                      NFSe.IBSCBS.valores.ValorIbsEstadual, ''));
 
   Valores.AppendChild(AddNode(tcDe2, '#29', 'Cbs', 1, 5, 1,
                                                   NFSe.IBSCBS.valores.Cbs, ''));
 
-  Valores.AppendChild(AddNode(tcDe2, '#29', 'ValorCbs', 1, 15, 1,
+  Valores.AppendChild(AddNode(tcDe4, '#29', 'ValorCbs', 1, 15, 1,
                                              NFSe.IBSCBS.valores.ValorCbs, ''));
 
   Result.AppendChild(Valores);

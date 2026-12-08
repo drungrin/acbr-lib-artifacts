@@ -930,7 +930,7 @@ begin
     AINIRec.WriteString(LSecao, 'nMatri', NFSe.ConstrucaoCivil.nMatri);
     AINIRec.WriteString(LSecao, 'nNumeroEncapsulamento', NFSe.ConstrucaoCivil.nNumeroEncapsulamento);
     AINIRec.WriteString(LSecao, 'inscImobFisc', NFSe.ConstrucaoCivil.inscImobFisc);
-    AINIRec.WriteInteger(LSecao, 'Cib', NFSe.ConstrucaoCivil.Cib);
+    AINIRec.WriteString(LSecao, 'Cib', NFSe.ConstrucaoCivil.Cib);
     AINIRec.WriteInteger(LSecao, 'ObrasOpcao', NFSe.ConstrucaoCivil.infobrasopcao);
 
     if (NFSe.ConstrucaoCivil.Endereco.Endereco <> '') or
@@ -1781,6 +1781,8 @@ begin
   LSecao := 'gIBSCBS';
 
   AINIRec.WriteString(LSecao, 'CST', CSTIBSCBSToStr(gIBSCBS.CST));
+  if gIBSCBS.DescricaoCST <> '' then
+    AINIRec.WriteString(LSecao, 'DescricaoCST', gIBSCBS.DescricaoCST);
   AINIRec.WriteString(LSecao, 'cClassTrib', gIBSCBS.cClassTrib);
   AINIRec.WriteString(LSecao, 'cCredPres', cCredPresToStr(gIBSCBS.cCredPres));
 

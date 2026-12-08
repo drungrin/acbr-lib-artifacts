@@ -308,6 +308,7 @@ implementation
 uses
   synautil, types,
   ACBrUtil.Strings,
+  ACBrDFeUtil,
   ACBrDFeConsts,
   ACBrDFeException,
   ACBrNFSeX.GravarIni,
@@ -668,7 +669,7 @@ end;
 
 function TNFSeWClass.ObterNomeArquivo: String;
 begin
-  Result := OnlyNumber(NFSe.infID.ID) + '.xml';
+  Result := RemoverLiteralChave(NFSe.infID.ID) + '.xml';
 end;
 
 function TNFSeWClass.ObterNomeMunicipioUF(ACodigoMunicipio: Integer;
@@ -1202,8 +1203,8 @@ begin
           INIRec.WriteString(sSecao, 'nNumeroEncapsulamento', ConstrucaoCivil.nNumeroEncapsulamento);
           //Padrão Nacional
           INIRec.WriteString(sSecao, 'inscImobFisc', ConstrucaoCivil.inscImobFisc);
-          if ConstrucaoCivil.Cib > 0 then
-            INIRec.WriteInteger(sSecao, 'Cib', ConstrucaoCivil.Cib);
+          if ConstrucaoCivil.Cib > '' then
+            INIRec.WriteString(sSecao, 'Cib', ConstrucaoCivil.Cib);
           if ConstrucaoCivil.infobrasopcao > 0 then
             INIRec.WriteInteger(sSecao, 'ObrasOpcao', ConstrucaoCivil.infobrasopcao);
         end;
