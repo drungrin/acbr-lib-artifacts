@@ -39,6 +39,29 @@ Símbolo : Significado
 [*]     : Recurso modificado/melhorado
 [-]     : Correção de Bug (assim esperamos)
 
+11/12/2026
+-- ACBrDFe.RTC.IniReader / ACBrDFe.RTC.IniWriter --
+[*] ACBR-10399 - DFeReferenciado no INI: leitura da seção anterior [DFeReferenciadoNNN] quando não houver
+    as seções da lista, e gravação do primeiro item também nessa seção (compatibilidade com os wrappers
+    da ACBrLib).
+  Por: Alexandre Paula
+
+11/12/2026
+-- ACBrDFe.RTC.Classes --
+[-] ACBR-10399 - Implementado Assign em TDFeReferenciadoCollection e TgRefNFeCollection, que copiavam
+    apenas as referências dos itens (liberação dupla). Setter de gRefNFe passa a copiar os itens.
+  Por: Alexandre Paula
+
+11/12/2026
+-- Diversos --
+[*] ACBR-10399 - Alterações visando atender os novos campos da NT 2025/002 versão 1.60
+  Por: Italo Giurizzato Junior
+-- ACBrDFe.Conversao --
+Tarefa: ACBR-10367
+[+] Adicionado o tipo de evento 211111 - Estorno da Apropriação do Crédito Presumido.
+  Por: Diego Folieni
+  Veja: https://www.projetoacbr.com.br/forum/topic/96349-publicada-nota-t%C3%A9cnica-adicionando-novo-evento-e-eliminando-o-ct-e-globalizado-nt2026004-v102/ 
+
 07/12/2026
 -- ACBrDFeReport --
 [+] ACBR-10308 - Adicionada a propriedade FrenteVerso (default False) para imprimir em

@@ -98,6 +98,45 @@ type
     property refNFe: TrefDFePagAntCollection read FrefNFe write FrefNFe;
   end;
 
+  { TgRefNFeCollectionItem }
+
+  TgRefNFeCollectionItem = class(TObject)
+  private
+    FrefNFe: string;
+  public
+    procedure Assign(Source: TgRefNFeCollectionItem);
+
+    property refNFe: string read FrefNFe write FrefNFe;
+  end;
+
+  { TgRefNFeCollection }
+
+  TgRefNFeCollection = class(TACBrObjectList)
+  private
+    function GetItem(Index: Integer): TgRefNFeCollectionItem;
+    procedure SetItem(Index: Integer; Value: TgRefNFeCollectionItem);
+  public
+    procedure Assign(Source: TgRefNFeCollection); reintroduce;
+    function New: TgRefNFeCollectionItem;
+    property Items[Index: Integer]: TgRefNFeCollectionItem read GetItem write SetItem; default;
+  end;
+
+  { TgPagAntecipadoNFe }
+
+  TgPagAntecipadoNFe = class(TObject)
+  private
+    FgRefNFe: TgRefNFeCollection;
+
+    procedure SetgRefNFe(const Value: TgRefNFeCollection);
+  public
+    constructor Create;
+    destructor Destroy; override;
+
+    procedure Assign(Source: TgPagAntecipadoNFe);
+
+    property gRefNFe: TgRefNFeCollection read FgRefNFe write SetgRefNFe;
+  end;
+
   { TDFeReferenciado }
 
   TDFeReferenciado = class(TObject)
@@ -109,6 +148,33 @@ type
 
     property chaveAcesso: string read FchaveAcesso write FchaveAcesso;
     property nItem: Integer read FnItem write FnItem;
+  end;
+
+  { TrefDFeAntCollectionItem }
+
+  TDFeReferenciadoCollectionItem = class(TObject)
+  private
+    FchaveAcesso: string;
+    FnItem: Integer;
+    FindRefPerda: TindRefPerda;
+  public
+    procedure Assign(Source: TDFeReferenciadoCollectionItem);
+
+    property chaveAcesso: string read FchaveAcesso write FchaveAcesso;
+    property nItem: Integer read FnItem write FnItem;
+    property indRefPerda: TindRefPerda read FindRefPerda write FindRefPerda;
+  end;
+
+  { TDFeReferenciadoCollection }
+
+  TDFeReferenciadoCollection = class(TACBrObjectList)
+  private
+    function GetItem(Index: Integer): TDFeReferenciadoCollectionItem;
+    procedure SetItem(Index: Integer; Value: TDFeReferenciadoCollectionItem);
+  public
+    procedure Assign(Source: TDFeReferenciadoCollection); reintroduce;
+    function New: TDFeReferenciadoCollectionItem;
+    property Items[Index: Integer]: TDFeReferenciadoCollectionItem read GetItem write SetItem; default;
   end;
 
   { TrefDFeAntCollectionItem }
@@ -311,6 +377,7 @@ type
     FgRed: TgRed;
     FvCBS: Double;
     FgALCZFMCBS: TgALCZFMCBS;
+    FindTransicao408: TIndicadorEx;
   public
     constructor Create;
     destructor Destroy; override;
@@ -323,6 +390,7 @@ type
     property gRed: TgRed read FgRed write FgRed;
     property vCBS: Double read FvCBS write FvCBS;
     property gALCZFMCBS: TgALCZFMCBS read FgALCZFMCBS write FgALCZFMCBS;
+    property indTransicao408: TIndicadorEx read FindTransicao408 write FindTransicao408;
   end;
 
   { TgTribRegular }
@@ -371,6 +439,19 @@ type
     property vTribCBS: Double read FvTribCBS write FvTribCBS;
   end;
 
+  { TgRedBC }
+
+  TgRedBC = class(TObject)
+  private
+    FvRedBCIBS: Double;
+    FvRedBCCBS: Double;
+  public
+    procedure Assign(Source: TgRedBC);
+
+    property vRedBCIBS: Double read FvRedBCIBS write FvRedBCIBS;
+    property vRedBCCBS: Double read FvRedBCCBS write FvRedBCCBS;
+  end;
+
   { TgIBSCBS }
 
   TgIBSCBS = class(TObject)
@@ -387,6 +468,7 @@ type
     FvTornaIndiv: Double;
     FvRedAjusteIndiv: Double;
     FvRedSocialIndiv: Double;
+    FgRedBC: TgRedBC;
   public
     constructor Create;
     destructor Destroy; override;
@@ -406,6 +488,7 @@ type
     property vRedAjusteIndiv: Double read FvRedAjusteIndiv write FvRedAjusteIndiv;
     property vRedSocialIndiv: Double read FvRedSocialIndiv write FvRedSocialIndiv;
 
+    property gRedBC: TgRedBC read FgRedBC write FgRedBC;
   end;
 
   { TgMonoPadraoIBSQtde }
@@ -694,11 +777,13 @@ type
   private
     FvCBS: Double;
     FvIBS: Double;
+    FcompetApur: TDateTime;
   public
     procedure Assign(Source: TgTransfCred);
 
     property vIBS: Double read FvIBS write FvIBS;
     property vCBS: Double read FvCBS write FvCBS;
+    property competApur: TDateTime read FcompetApur write FcompetApur;
   end;
 
   { TgAjusteCompet }
@@ -722,11 +807,13 @@ type
   private
     FvIBSEstCred: Double;
     FvCBSEstCred: Double;
+    FdPerda: TDateTime;
   public
     procedure Assign(Source: TgEstornoCred);
 
     property vIBSEstCred: Double read FvIBSEstCred write FvIBSEstCred;
     property vCBSEstCred: Double read FvCBSEstCred write FvCBSEstCred;
+    property dPerda: TDateTime read FdPerda write FdPerda;
   end;
 
   { TgIBSCBSCredPres }
@@ -752,6 +839,7 @@ type
     FcCredPres: TcCredPres;
     FgIBSCredPres: TgIBSCBSCredPres;
     FgCBSCredPres: TgIBSCBSCredPres;
+    FxDecPag: string;
   public
     constructor Create;
     destructor Destroy; override;
@@ -762,6 +850,7 @@ type
     property cCredPres: TcCredPres read FcCredPres write FcCredPres;
     property gIBSCredPres: TgIBSCBSCredPres read FgIBSCredPres write FgIBSCredPres;
     property gCBSCredPres: TgIBSCBSCredPres read FgCBSCredPres write FgCBSCredPres;
+    property xDecPag: string read FxDecPag write FxDecPag;
   end;
 
   { TCredPresIBSZFM }
@@ -1207,6 +1296,7 @@ begin
   gCBS.Assign(Source.gCBS);
   gTribRegular.Assign(Source.gTribRegular);
   gTribCompraGov.Assign(Source.gTribCompraGov);
+  gRedBC.Assign(Source.gRedBC);
 end;
 
 constructor TgIBSCBS.Create;
@@ -1218,6 +1308,7 @@ begin
   FgCBS := TgCBSValores.Create;
   FgTribRegular := TgTribRegular.Create;
   FgTribCompraGov := TgTribCompraGov.Create;
+  FgRedBC := TgRedBC.Create;
 end;
 
 destructor TgIBSCBS.Destroy;
@@ -1227,6 +1318,7 @@ begin
   FgCBS.Free;
   FgTribRegular.Free;
   FgTribCompraGov.Free;
+  FgRedBC.Free;
 
   inherited Destroy;
 end;
@@ -1299,6 +1391,7 @@ begin
   vCBS := Source.vCBS;
   gDevTrib.Assign(Source.gDevTrib);
   gALCZFMCBS.Assign(Source.gALCZFMCBS);
+  indTransicao408 := Source.indTransicao408;
 end;
 
 constructor TgCBSValores.Create;
@@ -1557,6 +1650,7 @@ procedure TgTransfCred.Assign(Source: TgTransfCred);
 begin
   vIBS := Source.vIBS;
   vCBS := Source.vCBS;
+  competApur := Source.competApur;
 end;
 
 { TgAjusteCompet }
@@ -1585,6 +1679,7 @@ begin
   FcCredPres := Source.cCredPres;
   gIBSCredPres.Assign(Source.gIBSCredPres);
   gCBSCredPres.Assign(Source.gCBSCredPres);
+  xDecPag := Source.xDecPag;
 end;
 
 constructor TgCredPresOper.Create;
@@ -2014,6 +2109,7 @@ procedure TgEstornoCred.Assign(Source: TgEstornoCred);
 begin
   vIBSEstCred := Source.vIBSEstCred;
   vCBSEstCred := Source.vCBSEstCred;
+  dPerda := Source.dPerda;
 end;
 
 { TgIBSSN }
@@ -2067,6 +2163,116 @@ procedure TgTribSN.Assign(Source: TgTribSN);
 begin
   vIBSSN := Source.vIBSSN;
   vCBSSN := Source.vCBSSN;
+end;
+
+{ TgRedBC }
+
+procedure TgRedBC.Assign(Source: TgRedBC);
+begin
+  vRedBCIBS := Source.vRedBCIBS;
+  vRedBCCBS := Source.vRedBCCBS;
+end;
+
+{ TDFeReferenciadoCollectionItem }
+
+procedure TDFeReferenciadoCollectionItem.Assign(
+  Source: TDFeReferenciadoCollectionItem);
+begin
+  FchaveAcesso := Source.chaveAcesso;
+  FnItem := Source.nItem;
+  indRefPerda := Source.indRefPerda;
+end;
+
+{ TDFeReferenciadoCollection }
+
+procedure TDFeReferenciadoCollection.Assign(
+  Source: TDFeReferenciadoCollection);
+var
+  I: Integer;
+begin
+  Self.Clear;
+  for I := 0 to Source.Count - 1 do
+    Self.New.Assign(Source.Items[I]);
+end;
+
+function TDFeReferenciadoCollection.GetItem(
+  Index: Integer): TDFeReferenciadoCollectionItem;
+begin
+  Result := TDFeReferenciadoCollectionItem(inherited Items[Index]);
+end;
+
+function TDFeReferenciadoCollection.New: TDFeReferenciadoCollectionItem;
+begin
+  Result := TDFeReferenciadoCollectionItem.Create;
+  Self.Add(Result);
+end;
+
+procedure TDFeReferenciadoCollection.SetItem(Index: Integer;
+  Value: TDFeReferenciadoCollectionItem);
+begin
+  inherited Items[Index] := Value;
+end;
+
+{ TgPagAntecipadoNFe }
+
+procedure TgPagAntecipadoNFe.Assign(Source: TgPagAntecipadoNFe);
+begin
+  gRefNFe.Assign(Source.gRefNFe);
+end;
+
+constructor TgPagAntecipadoNFe.Create;
+begin
+  inherited Create;
+
+  FgRefNFe := TgRefNFeCollection.Create;
+end;
+
+destructor TgPagAntecipadoNFe.Destroy;
+begin
+  FgRefNFe.Free;
+
+  inherited;
+end;
+
+procedure TgPagAntecipadoNFe.SetgRefNFe(const Value: TgRefNFeCollection);
+begin
+  if Assigned(Value) and (Value <> FgRefNFe) then
+    FgRefNFe.Assign(Value);
+end;
+
+{ TgRefNFeCollectionItem }
+
+procedure TgRefNFeCollectionItem.Assign(Source: TgRefNFeCollectionItem);
+begin
+  refNFe := Source.refNFe;
+end;
+
+{ TgRefNFeCollection }
+
+procedure TgRefNFeCollection.Assign(Source: TgRefNFeCollection);
+var
+  I: Integer;
+begin
+  Self.Clear;
+  for I := 0 to Source.Count - 1 do
+    Self.New.Assign(Source.Items[I]);
+end;
+
+function TgRefNFeCollection.GetItem(Index: Integer): TgRefNFeCollectionItem;
+begin
+  Result := TgRefNFeCollectionItem(inherited Items[Index]);
+end;
+
+function TgRefNFeCollection.New: TgRefNFeCollectionItem;
+begin
+  Result := TgRefNFeCollectionItem.Create;
+  Self.Add(Result);
+end;
+
+procedure TgRefNFeCollection.SetItem(Index: Integer;
+  Value: TgRefNFeCollectionItem);
+begin
+  inherited Items[Index] := Value;
 end;
 
 end.

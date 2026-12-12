@@ -128,7 +128,7 @@ type
                   teSolicApropCredCombustivel, teSolicApropCredBensServicos,
                   teManifPedTransfCredIBSSucessao, teManifPedTransfCredCBSSucessao,
                   teAtualizacaoDataPrevisaoEntrega, teVinculoPgto, teCancVinculoPgto,
-                  teApropCredIndNFeABI, teDesfazAlienacNFeABI);
+                  teApropCredIndNFeABI, teDesfazAlienacNFeABI, teSolicEstornoApropCredPres);
 
 const
   TACBrTipoEventoArrayStrings: array[TACBrTipoEvento] of string = ('-99999', '110110',
@@ -145,7 +145,7 @@ const
     '110190', '110191', '110192', '110193', '110750', '110751', '510630',
     '110001', '112110', '112120', '112130', '112140', '211110', '211120',
     '211124', '211128', '211130', '211140', '211150', '212110', '212120',
-    '112150', '110300', '110301', '211310', '112320');
+    '112150', '110300', '110301', '211310', '112320', '211111');
 
   TACBrTipoEventoDescricaoArrayStrings: array[TACBrTipoEvento] of string = ('NaoMapeado',
     'CCe', 'Cancelamento', 'ManifDestConfirmacao', 'ManifDestCiencia',
@@ -180,7 +180,7 @@ const
     'SolicApropCredCombustivel', 'SolicApropCredBensServicos',
     'ManifPedTransfCredIBSSucessao', 'ManifPedTransfCredCBSSucessao',
     'AtualizacaoDataPrevisaoEntrega', 'VinculoPagamento', 'CancVinculoPgto',
-    'ApropCredIndNFeABI', 'DesfazAlienacNFeABI');
+    'ApropCredIndNFeABI', 'DesfazAlienacNFeABI', 'SolicEstornoApropCredPres');
 
 type
   TStrToTpEvento = function (out ok: boolean; const s: string): TACBrTipoEvento;
@@ -567,11 +567,11 @@ type
   TtpNFDebito = (tdNenhum, tdTransferenciaCreditoCooperativa, tdAnulacao,
                  tdDebitosNaoProcessadas, tdMultaJuros,
                  tdTransferenciaCreditoSucessao, tdPagamentoAntecipado,
-                 tdPerdaEmEstoque, tdDesenquadramentodoSN);
+                 tdPerdaEmEstoque, tdDesenquadramentodoSN, tdRetornoRecusaParcial);
 
 const
   TtpNFDebitoArrayStrings: array[TtpNFDebito] of string = ('', '01', '02', '03',
-    '04', '05', '06', '07', '08');
+    '04', '05', '06', '07', '08', '09');
 
 type
   TtpNFCredito = (tcNenhum, tcMultaJuros, tcApropriacaoCreditoPresumido, tcRetorno,
@@ -683,6 +683,12 @@ type
 const
   TtpRegimeIBSCBSArrayStrings: array[TtpRegimeIBSCBS] of string = ('', '1', '2',
     '3', '4');
+
+type
+  TindRefPerda = (irpNenhum, irpIBSCBS, irpICMS, irpIBSCBSICMS);
+
+const
+  indRefPerdaArrayStrings: array[TindRefPerda] of string = ('', '1', '2', '3');
 
 {
   Declaração das funções de conversão
@@ -879,6 +885,9 @@ function StrToCSTIS(const s: string): TCSTIS;
 
 function tpRegimeIBSCBSToStr(const t: TtpRegimeIBSCBS): string;
 function StrTotpRegimeIBSCBS(const s: string): TtpRegimeIBSCBS;
+
+function indRefPerdaToStr(const t: TindRefPerda): string;
+function StrToindRefPerda(const s: string): TindRefPerda;
 
 var
   StrToTpEventoDFeList: array of TStrToTpEventoDFe;
@@ -2168,6 +2177,26 @@ begin
     end;
   end;
   raise EACBrException.CreateFmt('Valor string inválido para TtpRegimeIBSCBS: %s', [s]);
+end;
+
+function indRefPerdaToStr(const t: TindRefPerda): string;
+begin
+  Result := indRefPerdaArrayStrings[t];
+end;
+
+function StrToindRefPerda(const s: string): TindRefPerda;
+var
+  idx: TindRefPerda;
+begin
+  for idx:= Low(indRefPerdaArrayStrings) to High(indRefPerdaArrayStrings) do
+  begin
+    if(indRefPerdaArrayStrings[idx] = s)then
+    begin
+      Result := idx;
+      exit;
+    end;
+  end;
+  raise EACBrException.CreateFmt('Valor string inválido para TindRefPerda: %s', [s]);
 end;
 
 end.

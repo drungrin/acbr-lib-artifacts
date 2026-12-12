@@ -43,6 +43,17 @@ Símbolo : Significado
 [-]     : Correção de Bug (assim esperamos)
 
 
+11/12/2026
+-- SigCorp.Provider --
+[*] Remoção de Hint.
+   Por: Italo Giurizzato Junior
+-- ACBrNFSeXServicos --
+[*] ACBR-9767 - Incluída a cidade Alvorada/TO, o provedor é Setfocus.
+   Por: Italo Giurizzato Junior
+-- Diversos --
+[+] ACBR-9767 - Implementado o provedor Setfocus que atende a cidade de Alvorada/TO.
+   Por: Italo Giurizzato Junior
+
 10/12/2026
 -- PadraoNacional.Provider --
 [-] Ajuste visando a correta escolha do nome do arquivo de schema para o padrão nacional e para os provedores de API própria que herdam da classe.
