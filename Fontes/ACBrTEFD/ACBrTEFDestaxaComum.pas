@@ -39,7 +39,11 @@ unit ACBrTEFDestaxaComum;
 interface
 
 uses
-  Classes, SysUtils, ACBrBase, blcksock, ACBrTEFAPI,
+  Classes, 
+  SysUtils, 
+  ACBrBase, 
+  blcksock, 
+  ACBrTEFAPI,
   ACBrUtil.Strings;
 
 resourcestring
@@ -176,7 +180,8 @@ type
   TACBrDestaxaTipoCartao = (
     dtcNenhum,
     dtcDebito,
-    dtcCredito
+    dtcCredito,
+    dtcVoucher
   );
 
   TACBrTEFDestaxaMensagem = (
@@ -642,7 +647,8 @@ function StringToDestaxaFinanciado(const aString: String): TACBrTEFDestaxaFinanc
 implementation
 
 uses
-  ACBrTEFAPIComum, Math,
+  ACBrTEFAPIComum, 
+  Math,
   ACBrUtil.FilesIO,
   ACBrUtil.DateTime,
   ACBrUtil.Math,
@@ -718,6 +724,7 @@ begin
   case aCartao of
     dtcDebito: Result := 'Debito';
     dtcCredito: Result := 'Credito';
+    dtcVoucher: Result := 'Voucher';
   end;
 end;
 
@@ -727,7 +734,9 @@ begin
   if aString = 'Debito' then
     Result := dtcDebito
   else if aString = 'Credito' then
-    Result := dtcCredito;
+    Result := dtcCredito
+  else if aString = 'Voucher' then
+    Result := dtcVoucher;
 end;
 
 function DestaxaPagamentoToString(const aPagamento: TACBrTEFDestaxaPagamento): String;
@@ -1761,7 +1770,6 @@ begin
   else
     result := wResposta;
 end;
-
 function TACBrTEFDestaxaClient.AutomacaoColetarDataExtrato: string;
 var
   wResposta: String;

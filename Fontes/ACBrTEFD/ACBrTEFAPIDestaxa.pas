@@ -39,7 +39,8 @@ unit ACBrTEFAPIDestaxa;
 interface
 
 uses
-  Classes, SysUtils,
+  Classes, 
+  SysUtils,
   ACBrBase,
   ACBrTEFComum,
   ACBrTEFAPI,
@@ -116,7 +117,10 @@ type
 implementation
 
 uses
-  ACBrUtil.Base, ACBrUtil.Math, DateUtils, StrUtils;
+  ACBrUtil.Base, 
+  ACBrUtil.Math, 
+  DateUtils, 
+  StrUtils;
 
 { TACBrTEFRespDestaxa }
 
@@ -530,6 +534,12 @@ begin
     DestaxaClient.Requisicao.transacao_tipo_cartao := dtcCredito;
   if (teftcDebito in CartoesAceitos) and (not (teftcCredito in CartoesAceitos)) then
     DestaxaClient.Requisicao.transacao_tipo_cartao := dtcDebito;
+  if (teftcVoucher in CartoesAceitos) and (not (teftcCredito in CartoesAceitos)) and (not (teftcDebito in CartoesAceitos)) then
+  begin
+    DestaxaClient.Requisicao.transacao_tipo_cartao := dtcVoucher;
+    DestaxaClient.Requisicao.transacao_pagamento := dpgAVista;
+	DestaxaClient.Requisicao.transacao_financiado := dxfNenhum;
+  end;
 
   if (DestaxaClient.Requisicao.transacao_pagamento <> dpgAVista) and NaoEstaZerado(Parcelas) then
     DestaxaClient.Requisicao.transacao_parcela := Parcelas;
