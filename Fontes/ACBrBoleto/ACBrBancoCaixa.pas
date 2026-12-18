@@ -97,7 +97,8 @@ uses
   ACBrUtil.Base,
   ACBrUtil.FilesIO,
   ACBrUtil.Strings,
-  ACBrUtil.DateTime;
+  ACBrUtil.DateTime,
+  ACBrValidador;
 
 constructor TACBrCaixaEconomica.create(AOwner: TACBrBanco);
 begin
@@ -1298,12 +1299,20 @@ begin
           ACBrBanco.ACBrBoleto.Cedente.TipoInscricao:= pJuridica;
     end;
 
-   rCNPJCPF := trim( Copy(ARetorno[0],19,14)) ;
-
    if ACBrBanco.ACBrBoleto.Cedente.TipoInscricao = pJuridica then
     begin
-      rCNPJCPF := trim( Copy(ARetorno[1],19,15));
-      rCNPJCPF := RightStr(rCNPJCPF,14) ;
+      rCNPJCPF := Copy(ARetorno[1],19,15);
+      if (Copy(rCNPJCPF,1,1) = '0') or (Copy(rCNPJCPF,1,1) = ' ') then  //Padrao: 19 a 33 com zero/espaco a esquerda
+      begin
+        if (ValidarCNPJ(RightStr(rCNPJCPF,14)) <> '') and
+           (ValidarCNPJ(LeftStr(rCNPJCPF,14)) = '') then                 //CNPJ iniciado em zero gravado em 19 a 32
+          rCNPJCPF := LeftStr(rCNPJCPF,14)
+        else
+          rCNPJCPF := RightStr(rCNPJCPF,14);
+      end
+      else                                                               //CNPJ gravado em 19 a 32
+        rCNPJCPF := LeftStr(rCNPJCPF,14);
+      rCNPJCPF := trim(rCNPJCPF);
     end
    else
     begin

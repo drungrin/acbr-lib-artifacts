@@ -43,6 +43,41 @@ Símbolo : Significado
 [+]     : Novo recurso
 [*]     : Recurso modificado/melhorado
 [-]     : Correção de Bug (assim esperamos)
+
+17/12/2026
+-- ACBrNFe.ValidarRegrasdeNegocio --
+[-] ACBR-10417 - Corrigidas as regras 865, 866 e 869 para usar o vNFTot quando informado, conforme NT 2025.002 v1.60
+   Por: Renato Rubinho
+   Veja: https://www.projetoacbr.com.br/forum/topic/96489-acbr-10417identifiquei-que-a-valida%C3%A7%C3%A3o-da-regra-866-est%C3%A1-utilizando-a-seguinte-compara%C3%A7%C3%A3o/
+
+17/12/2026
+-- ACBrNFeReportData --
+[+] DANFE NF-e modelo 55 no leiaute da Reforma Tributária (NT 2026.010 v1.10), item 4.6:
+    - Novos métodos ExibeICMSMonoReten e ExibeIBSCBSMonoReten: indicam se há retenção monofásica
+      (ICMS e IBS/CBS). Sem retenção, os campos de retenção dos quadros de totais ficam em branco.
+  Por: Daniel de Morais InfoCodidiano
+  
+17/12/2026
+-- ACBrNFeReportData --
+[+] DANFE NF-e modelo 55 no leiaute da Reforma Tributária (NT 2026.010 v1.10), valores comerciais:
+    - Novo método ValorUnitarioTributavel (item 4.8): valor unitário na unidade tributável, calculado
+      a partir do valor total comercial do item quando os valores comerciais se aplicam.
+    - Novo método TotaisComerciaisNFe (itens 4.10 e 4.11): totais comerciais do quadro de totais
+      (produtos, frete, seguro, desconto, outras despesas e total da nota). Seguro e outras despesas
+      separados; desconto sem o ICMS desonerado. Retorna False quando os valores comerciais não se
+      aplicam, e nesse caso são impressos os valores do XML.
+  Por: Daniel de Morais InfoCodidiano
+
+17/12/2026
+-- ACBrNFeReportData --
+[+] DANFE NF-e modelo 55 no leiaute da Reforma Tributária (NT 2026.010 v1.10), colunas dos itens:
+    - Novo método ItemMonofasico (item 4.4): base, alíquota e valor do IBS e da CBS dos itens com
+      tributação monofásica (gIBSCBSMono). Ad Valorem: base em valor e alíquota em %, com IBS UF e
+      IBS Município separados; Ad Rem: base em quantidade e alíquota por unidade, sem "%".
+    - Novo método ItemIS (item 4.5): identifica a parcela Ad Rem do Imposto Seletivo (adRemIS, uTrib
+      e qTrib), que pode coexistir com a Ad Valorem no mesmo item.
+  Por: Daniel de Morais InfoCodidiano
+
 16/12/2026
 -- ACBrNFeNotasFiscais/ACBrNFe.XmlReader --
 [*] ACBR-8556 - TNotasFiscais.LoadFromString (e LoadFromFile/LoadFromStream) passa a carregar o

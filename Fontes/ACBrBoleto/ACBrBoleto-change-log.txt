@@ -48,6 +48,26 @@ Símbolo : Significado
 [+]     : Novo recurso
 [*]     : Recurso modificado/melhorado
 [-]     : Correção de Bug (assim esperamos)
+
+17/12/2026
+-- ACBrBancoDelFinance, ACBrBoleto --
+[+] ACBR-8123 - Implementado o banco 435 DelFinance (CNAB240 e CNAB400), com logos e documentação da ACBrLib e do Monitor
+   Por: Grupo IN4/Renato Rubinho
+   Veja: https://www.projetoacbr.com.br/forum/topic/81997-autbank/page/2/
+
+17/12/2026
+-- ACBrBancoCaixa.pas --
+[-] Ajustado a leitura da propriedade de leitura do CNPJ no CNAB 240 quando CNPJ é devolvido com zeros ou espaco a esqueda no header de lote
+    https://www.projetoacbr.com.br/forum/topic/96751-erro-ao-ler-arquivo-de-retorno-do-banco-caixa-cnab240/
+	Por: Daniel de Morais InfoCotidiano
+
+
+17/12/2026
+-- ACBrBancoCaixa.pas --
+[-] Ajustado a leitura da propriedade de leitura do CNPJ no CNAB 240 que estava lendo com 15 posições.
+    https://www.projetoacbr.com.br/forum/topic/96720-cnpj-inv%C3%A1lido-ao-ler-o-arquivo-retornotxt-do-boleto-da-caixa
+	Por: Paulo R Vieira Jr
+
 14/12/2026
 -- ACBrBoletoW_C6_V2.pas, ACBrBoletoRet_C6_V2.pas --
 [+] [ACBR-10462] API V2 (manual v1.2.0): permitir alteração do boleto via tpAltera que não existiam antes na API.

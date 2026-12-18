@@ -93,6 +93,47 @@ type
 
   TACBrNFeReportDataTributosLista = array of TACBrNFeReportDataTributo;
 
+  // Parcela monofásica (gIBSCBSMono) de um tributo nas colunas do item do DANFE modelo 55.
+  // Rotulo vazio: posição sem conteúdo. AdRem: alíquota em valor por unidade, sem "%"
+  TACBrNFeReportDataMonoTributo = record
+    Rotulo: String;
+    AdRem: Boolean;
+    Aliquota: Double;
+    Valor: Currency;
+  end;
+
+  // NT 2026.010 item 4.4. O IBS só é separado em UF e Município no Ad Valorem sem retenção;
+  // nos demais casos vai inteiro em IBSUF, com o rótulo "IBS", e IBSMun fica vazio
+  TACBrNFeReportDataItemMono = record
+    Monofasico: Boolean;
+    BaseAdRem: Boolean; // base em quantidade
+    Base: Double;
+    CBS: TACBrNFeReportDataMonoTributo;
+    IBSUF: TACBrNFeReportDataMonoTributo;
+    IBSMun: TACBrNFeReportDataMonoTributo;
+  end;
+
+  // NT 2026.010 item 4.5: parcela Ad Rem do IS do item. ColunasAdRem: sem Ad Valorem,
+  // as colunas do IS mostram a quantidade e a alíquota por unidade
+  TACBrNFeReportDataItemIS = record
+    AdRem: Boolean;
+    ColunasAdRem: Boolean;
+    uTrib: String;
+    qTrib: Double;
+    adRemIS: Double;
+  end;
+
+  // NT 2026.010 itens 4.10 e 4.11: quadro de totais do DANFE modelo 55 com os valores
+  // comerciais. Seguro e outras despesas separados; desconto sem o ICMS desonerado
+  TACBrNFeReportDataTotaisNFe = record
+    ValorProdutos: Currency;
+    Frete: Currency;
+    Seguro: Currency;
+    Desconto: Currency;
+    Outras: Currency;
+    ValorNota: Currency;
+  end;
+
   { TACBrNFeReportData }
 
   TACBrNFeReportData = class
@@ -113,6 +154,8 @@ type
     function ListarTributos: TACBrNFeReportDataTributosLista;
     function ItemXML(AIndex: Integer): TACBrNFeReportDataItem;
     function ItemComercial(AIndex: Integer): TACBrNFeReportDataItem;
+    function NovoTributoMono(const ARotulo: String; AAdRem: Boolean; AAliquota: Double;
+      AValor: Currency): TACBrNFeReportDataMonoTributo;
   public
     // ADANFe deve ser um TACBrDFeDANFeReport. É declarado como TACBrDFeReport para que
     // ACBrDFeDANFeReport possa usar esta unit na interface, sem referência circular
@@ -125,8 +168,20 @@ type
     // estão no vProd. Compara com o vNFTot; se não informado, com os pagamentos
     function TributosPorFora: Boolean;
     function Totais: TACBrNFeReportDataTotais;
+    // NT 2026.010 itens 4.10 e 4.11: valores comerciais do quadro de totais do modelo 55.
+    // False: sem valores comerciais, imprimir os campos do XML
+    function TotaisComerciaisNFe(out ATotais: TACBrNFeReportDataTotaisNFe): Boolean;
+    // NT 2026.010 item 4.6: os campos de retenção monofásica só são preenchidos quando houver
+    // retenção; sem ela, o DANFE deixa os campos em branco
+    function ExibeICMSMonoReten: Boolean;
+    function ExibeIBSCBSMonoReten: Boolean;
     function QuantidadeItens: Integer;
     function Item(AIndex: Integer): TACBrNFeReportDataItem;
+    // Valor unitário na unidade tributável, comercial quando Item usa os valores comerciais
+    function ValorUnitarioTributavel(AIndex: Integer): Double;
+    // Colunas do item monofásico no DANFE modelo 55. Monofasico = False: usar o gIBSCBS
+    function ItemMonofasico(AIndex: Integer): TACBrNFeReportDataItemMono;
+    function ItemIS(AIndex: Integer): TACBrNFeReportDataItemIS;
 
     // Bloco "TRIBUTOS MERAMENTE INFORMATIVOS": totais do XML, só os que têm valor.
     // Sem AplicaRegras2027 nenhum é informado: os tributos ainda não integram o valor a pagar.
@@ -159,6 +214,10 @@ uses
 const
   cToleranciaTotal: Currency = 0.01;
   cAnoInicioRegras2027 = 2027;
+  cRotuloMonoCBS = 'CBS';
+  cRotuloMonoIBS = 'IBS';
+  cRotuloMonoIBSUF = 'IBS UF';
+  cRotuloMonoIBSMun = 'IBS MUN';
 
 { TACBrNFeReportData }
 
@@ -501,6 +560,211 @@ begin
 
   if LDet.Prod.qCom > 0 then
     Result.ValorUnitario := Result.ValorTotal / LDet.Prod.qCom;
+end;
+
+function TACBrNFeReportData.NovoTributoMono(const ARotulo: String; AAdRem: Boolean;
+  AAliquota: Double; AValor: Currency): TACBrNFeReportDataMonoTributo;
+begin
+  Result.Rotulo := ARotulo;
+  Result.AdRem := AAdRem;
+  Result.Aliquota := AAliquota;
+  Result.Valor := AValor;
+end;
+
+{ NT 2026.010 item 4.4: o item monofásico usa os campos do grupo informado. O grupo padrão tem
+  prioridade sobre a retenção na base e na alíquota; o valor é o total do item, que soma os dois.
+  O gMonoRet (cobrado anteriormente) não tem base nem alíquota e não é impresso no item }
+function TACBrNFeReportData.ItemMonofasico(AIndex: Integer): TACBrNFeReportDataItemMono;
+var
+  LMono: TgIBSCBSMono;
+  LIBSRem: TgIBSMonoAdRem;
+  LIBSVal: TgIBSMonoAdValorem;
+  LCBSRem: TgCBSMonoAdRem;
+  LCBSVal: TgCBSMonoAdValorem;
+  LVazio: TACBrNFeReportDataMonoTributo;
+  LIBSBaseAdRem, LCBSBaseAdRem: Boolean;
+  LIBSBase, LCBSBase: Double;
+begin
+  LMono := FNFe.Det[AIndex].Imposto.IBSCBS.gIBSCBSMono;
+  LIBSRem := LMono.gIBSMonoAdRem;
+  LIBSVal := LMono.gIBSMonoAdValorem;
+  LCBSRem := LMono.gCBSMonoAdRem;
+  LCBSVal := LMono.gCBSMonoAdValorem;
+
+  LVazio := NovoTributoMono('', False, 0, 0);
+  Result.CBS := LVazio;
+  Result.IBSUF := LVazio;
+  Result.IBSMun := LVazio;
+  LIBSBaseAdRem := False;
+  LIBSBase := 0;
+  LCBSBaseAdRem := False;
+  LCBSBase := 0;
+
+  // IBS
+  if (LIBSRem.gMonoPadrao.qBCMono > 0) or (LIBSRem.gMonoPadrao.vIBSMono > 0) then
+  begin
+    Result.IBSUF := NovoTributoMono(cRotuloMonoIBS, True, LIBSRem.gMonoPadrao.adRemIBS,
+      LMono.vTotIBSMonoItem);
+    LIBSBaseAdRem := True;
+    LIBSBase := LIBSRem.gMonoPadrao.qBCMono;
+  end
+  else if (LIBSRem.gMonoReten.qBCMonoReten > 0) or (LIBSRem.gMonoReten.vIBSMonoReten > 0) then
+  begin
+    Result.IBSUF := NovoTributoMono(cRotuloMonoIBS, True, LIBSRem.gMonoReten.adRemIBSReten,
+      LMono.vTotIBSMonoItem);
+    LIBSBaseAdRem := True;
+    LIBSBase := LIBSRem.gMonoReten.qBCMonoReten;
+  end
+  else if (LIBSVal.gMonoPadrao.vBCMono > 0) or (LIBSVal.gMonoPadrao.vIBSMono > 0) then
+  begin
+    // a retenção não é separada em UF e Município
+    if (LIBSVal.gMonoReten.vIBSMonoReten > 0) then
+      Result.IBSUF := NovoTributoMono(cRotuloMonoIBS, False,
+        LIBSVal.gMonoPadrao.pAliqMonoUF + LIBSVal.gMonoPadrao.pAliqMonoMun,
+        LMono.vTotIBSMonoItem)
+    else
+    begin
+      Result.IBSUF := NovoTributoMono(cRotuloMonoIBSUF, False,
+        LIBSVal.gMonoPadrao.pAliqMonoUF, LIBSVal.gMonoPadrao.vIBSMonoUF);
+      Result.IBSMun := NovoTributoMono(cRotuloMonoIBSMun, False,
+        LIBSVal.gMonoPadrao.pAliqMonoMun, LIBSVal.gMonoPadrao.vIBSMonoMun);
+    end;
+    LIBSBase := LIBSVal.gMonoPadrao.vBCMono;
+  end
+  else if (LIBSVal.gMonoReten.vBCMonoReten > 0) or (LIBSVal.gMonoReten.vIBSMonoReten > 0) then
+  begin
+    Result.IBSUF := NovoTributoMono(cRotuloMonoIBS, False, LIBSVal.gMonoReten.pAliqMonoReten,
+      LMono.vTotIBSMonoItem);
+    LIBSBase := LIBSVal.gMonoReten.vBCMonoReten;
+  end;
+
+  // CBS
+  if (LCBSRem.gMonoPadrao.qBCMono > 0) or (LCBSRem.gMonoPadrao.vCBSMono > 0) then
+  begin
+    Result.CBS := NovoTributoMono(cRotuloMonoCBS, True, LCBSRem.gMonoPadrao.adRemCBS,
+      LMono.vTotCBSMonoItem);
+    LCBSBaseAdRem := True;
+    LCBSBase := LCBSRem.gMonoPadrao.qBCMono;
+  end
+  else if (LCBSRem.gMonoReten.qBCMonoReten > 0) or (LCBSRem.gMonoReten.vCBSMonoReten > 0) then
+  begin
+    Result.CBS := NovoTributoMono(cRotuloMonoCBS, True, LCBSRem.gMonoReten.adRemCBSReten,
+      LMono.vTotCBSMonoItem);
+    LCBSBaseAdRem := True;
+    LCBSBase := LCBSRem.gMonoReten.qBCMonoReten;
+  end
+  else if (LCBSVal.gMonoPadrao.vBCMono > 0) or (LCBSVal.gMonoPadrao.vCBSMono > 0) then
+  begin
+    Result.CBS := NovoTributoMono(cRotuloMonoCBS, False, LCBSVal.gMonoPadrao.pAliqMonoCBS,
+      LMono.vTotCBSMonoItem);
+    LCBSBase := LCBSVal.gMonoPadrao.vBCMono;
+  end
+  else if (LCBSVal.gMonoReten.vBCMonoReten > 0) or (LCBSVal.gMonoReten.vCBSMonoReten > 0) then
+  begin
+    Result.CBS := NovoTributoMono(cRotuloMonoCBS, False, LCBSVal.gMonoReten.pAliqMonoReten,
+      LMono.vTotCBSMonoItem);
+    LCBSBase := LCBSVal.gMonoReten.vBCMonoReten;
+  end;
+
+  Result.Monofasico := (Result.IBSUF.Rotulo <> '') or (Result.CBS.Rotulo <> '');
+
+  // a coluna tem uma base só para IBS e CBS: a do IBS, ou a da CBS quando não houver IBS
+  if (Result.IBSUF.Rotulo <> '') then
+  begin
+    Result.BaseAdRem := LIBSBaseAdRem;
+    Result.Base := LIBSBase;
+  end
+  else
+  begin
+    Result.BaseAdRem := LCBSBaseAdRem;
+    Result.Base := LCBSBase;
+  end;
+end;
+
+{ NT 2026.010 item 4.5: o Ad Rem e o Ad Valorem podem coexistir no item; o vIS é o total.
+  O schema exige vBCIS e pIS, por isso o Ad Rem puro tem os dois zerados }
+function TACBrNFeReportData.ItemIS(AIndex: Integer): TACBrNFeReportDataItemIS;
+var
+  LIS: TgIS;
+begin
+  LIS := FNFe.Det[AIndex].Imposto.ISel;
+
+  Result.AdRem := (LIS.adRemIS > 0);
+  Result.ColunasAdRem := Result.AdRem and (LIS.vBCIS = 0) and (LIS.pIS = 0);
+  Result.uTrib := Trim(LIS.uTrib);
+  Result.qTrib := LIS.qTrib;
+  Result.adRemIS := LIS.adRemIS;
+end;
+
+// NT 2026.010 item 4.8: com os valores comerciais, o unitário tributável sai do total comercial
+function TACBrNFeReportData.ValorUnitarioTributavel(AIndex: Integer): Double;
+var
+  LProd: TProd;
+begin
+  LProd := FNFe.Det[AIndex].Prod;
+  Result := LProd.vUnTrib;
+
+  if UsaValorComercial and (LProd.qTrib > 0) then
+    Result := Item(AIndex).ValorTotal / LProd.qTrib;
+end;
+
+function TACBrNFeReportData.TotaisComerciaisNFe(out ATotais: TACBrNFeReportDataTotaisNFe): Boolean;
+var
+  LTot: TICMSTot;
+  LProd: TProd;
+  LTotais: TACBrNFeReportDataTotais;
+  LXML, LComercial: TACBrNFeReportDataItem;
+  LAjuste, LSeguro: Currency;
+  I: Integer;
+begin
+  FillChar(ATotais, SizeOf(ATotais), 0);
+  Result := UsaValorComercial;
+  if not Result then
+    Exit;
+
+  // frete e valor a pagar já são calculados por Totais
+  LTotais := Totais;
+  ATotais.Frete := LTotais.Frete;
+  ATotais.ValorNota := LTotais.ValorAPagar;
+
+  // os demais partem do XML e somam a diferença comercial de cada item. O acréscimo é
+  // dividido entre seguro e outras despesas na proporção do XML; as outras ficam com o
+  // arredondamento. O desconto não inclui o ICMS desonerado, como o quadro do DANFE
+  LTot := FNFe.Total.ICMSTot;
+  ATotais.ValorProdutos := LTot.vProd;
+  ATotais.Desconto := LTot.vDesc;
+  ATotais.Seguro := LTot.vSeg;
+  ATotais.Outras := LTot.vOutro;
+
+  for I := 0 to QuantidadeItens - 1 do
+  begin
+    LXML := ItemXML(I);
+    LComercial := ItemComercial(I);
+    LProd := FNFe.Det[I].Prod;
+
+    ATotais.ValorProdutos := ATotais.ValorProdutos + LComercial.ValorTotal - LXML.ValorTotal;
+    ATotais.Desconto := ATotais.Desconto + LComercial.Desconto - LXML.Desconto;
+
+    LAjuste := LComercial.Acrescimo - LXML.Acrescimo;
+    LSeguro := 0;
+    if (LProd.vSeg + LProd.vOutro) > 0 then
+      LSeguro := RoundABNT(LAjuste * LProd.vSeg / (LProd.vSeg + LProd.vOutro), 2);
+
+    ATotais.Seguro := ATotais.Seguro + LSeguro;
+    ATotais.Outras := ATotais.Outras + LAjuste - LSeguro;
+  end;
+end;
+
+function TACBrNFeReportData.ExibeICMSMonoReten: Boolean;
+begin
+  Result := (FNFe.Total.ICMSTot.qBCMonoReten > 0) or
+            (FNFe.Total.ICMSTot.vICMSMonoReten > 0);
+end;
+
+function TACBrNFeReportData.ExibeIBSCBSMonoReten: Boolean;
+begin
+  Result := (FNFe.Total.IBSCBSTot.gMono.vIBSMonoReten > 0) or
+            (FNFe.Total.IBSCBSTot.gMono.vCBSMonoReten > 0);
 end;
 
 end.
