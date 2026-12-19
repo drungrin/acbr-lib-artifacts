@@ -44,6 +44,66 @@ Símbolo : Significado
 [*]     : Recurso modificado/melhorado
 [-]     : Correção de Bug (assim esperamos)
 
+18/12/2026
+-- ACBrNFeDANFeFPDFRTC --
+[+] #ACBR-10413 - DANFE RTC (FPDF) adequado à NT 2026.010 v1.10 (regras transitórias do DANFE com
+    os campos da Reforma Tributária), usando os cálculos da ACBrNFeReportData, como no Fortes:
+    - Itens com IBS/CBS monofásico (item 4.4): Ad Valorem com base em valor e alíquota em %,
+      com IBS UF e IBS Município separados; Ad Rem com base em quantidade e alíquota por
+      unidade, sem "%".
+    - Imposto Seletivo Ad Rem (item 4.5): colunas do IS com quantidade e valor por unidade, e a
+      linha "[IS Ad Rem qtd un x valor]" na descrição do item, com a unidade tributável.
+    - Valores comerciais (itens 4.8 a 4.11): valor unitário, valor total do item e quadro de
+      totais (produtos, frete, seguro, desconto, outras despesas e total da nota) impressos
+      já com IBS, CBS e IS, quando os tributos não estão no vProd.
+    - Campos de exibição condicionada (item 4.6): FCP, FCP ST, DIFAL, FCP na UF de destino e
+      retenções monofásicas (ICMS e IBS/CBS) ficam em branco quando não há valor no XML.
+    - Os valores comerciais valem em homologação e, em produção, para emissão a partir de
+      01/01/2027.
+  Por: Daniel de Morais InfoCotidiano
+  Veja: https://www.projetoacbr.com.br/forum/topic/96466-publicada-nota-t%C3%A9cnica-trazendo-regras-transit%C3%B3rias-para-o-danfe-com-os-campos-da-reforma-tribut%C3%A1ria-nota-t%C3%A9cnica-2026010-v110/#comment-631006
+
+18/12/2026
+-- ACBrNFeReportData --
+[-] Corrigido erro de compilação no FPC para ARM 32 bits (arm-android): "Incompatible type
+    for arg no. 1: Got Currency, expected Int64" no rateio do acréscimo comercial entre seguro
+    e outras despesas (TotaisComerciaisNFe). O cálculo passa a ser feito em Double.
+  Por: Daniel de Morais InfoCodidiano
+
+18/12/2026
+-- ACBrNFeWebServices --
+[-] ACBR-10319 - Realizadas alterações visando enviar os eventos e a consulta quando se tratar de 
+    um Contribuinte Exclusivo do IBS/CBS.
+[-] Realizadas alterações visando enviar os eventos de Vinculação de Pagamento e seu Cancelamento para
+    a SEFAZ-Virtual do RS.
+   Por: Italo Giurizzato Junior
+-- ACBrNFCeDANFeFPDF --
+[+] ACBR-10414 - DANFE NFC-e em FPDF adequado às propostas da versão 6.1 do Manual de
+    Especificações Técnicas do DANFE NFC-e QR Code, para a Reforma Tributária:
+    - Novo quadro "TRIBUTOS MERAMENTE INFORMATIVOS", após as formas de pagamento, com os totais
+      de CBS, IBS UF, IBS Município e IS do XML, incluindo os monofásicos. Tributos sem valor
+      não são impressos. O quadro também é impresso no DANFE resumido.
+    - Valores unitários, totais, descontos, frete e acréscimos impressos pelo preço comercial
+      (preço de gôndola), já com IBS, CBS e IS, quando os tributos não estão no vProd.
+    - Valor a Pagar igual ao vNFTot, quando informado.
+    - CBS, IBS e IS de cada item impressos após as linhas de desconto, frete e acréscimo,
+      quando ExibeTotalTributosItem = True (padrão False). Esses valores não somam ao item.
+    - O novo leiaute vale em homologação e, em produção, para emissão a partir de 01/01/2027.
+[-] A linha "(Já incluídos no valor a pagar)" deixa de ser impressa quando o XML não permite
+    confirmar isso: sem o vNFTot e com "sem pagamento", pagamento posterior ou pagamentos que
+    não fecham com o total da nota.
+[-] Os tributos dos itens com indTot = 0 deixam de ser somados aos totais impressos quando os
+    totais de IBS, CBS e IS do XML não incluem esses itens.
+  Por: Victor H Gonzales - Pandaaa e Diego Folieni
+  Veja: https://www.projetoacbr.com.br/forum/topic/96776-acbr-10414publicado-a-versão-61-do-manual-de-especificações-técnicas-do-danfce-com-propostas-para-adequação-a-reforma-tributária/
+
+18/12/2026
+-- ACBrNFeReportData --
+[+] DANFE NF-e modelo 55 no leiaute da Reforma Tributária (NT 2026.010 v1.10), item 4.6:
+    - Novo método ExibeCampoFacultativo: indica se um campo de exibição condicionada tem valor.
+      Sem valor no XML, o campo fica em branco (ex.: FCP, FCP ST, DIFAL e FCP na UF de destino).
+  Por: Daniel de Morais InfoCodidiano
+  
 17/12/2026
 -- ACBrNFe.ValidarRegrasdeNegocio --
 [-] ACBR-10417 - Corrigidas as regras 865, 866 e 869 para usar o vNFTot quando informado, conforme NT 2025.002 v1.60

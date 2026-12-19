@@ -145,7 +145,9 @@ type
     function CalcularTroco: Currency;
     function ValorCobrado: Currency;
     function UsaValorComercial: Boolean;
+    function TributosInclusosNoValorAPagar: Boolean;
     function TributosTotais: Currency;
+    function IgnoraItensForaDoTotal: Boolean;
     function CBSItem(ADet: TDetCollectionItem): Currency;
     function IBSItem(ADet: TDetCollectionItem): Currency;
     function TributosItem(ADet: TDetCollectionItem): Currency;
@@ -175,6 +177,8 @@ type
     // retenção; sem ela, o DANFE deixa os campos em branco
     function ExibeICMSMonoReten: Boolean;
     function ExibeIBSCBSMonoReten: Boolean;
+    // NT 2026.010 item 4.6: campo de exibição condicionada só é preenchido quando houver valor
+    function ExibeCampoFacultativo(const AValor: Double): Boolean;
     function QuantidadeItens: Integer;
     function Item(AIndex: Integer): TACBrNFeReportDataItem;
     // Valor unitário na unidade tributável, comercial quando Item usa os valores comerciais
@@ -191,6 +195,7 @@ type
     function QuantidadeTributos: Integer;
     function Tributo(AIndex: Integer): TACBrNFeReportDataTributo;
     function TituloTributos: String;
+    // Vazio quando não há como saber se o ValorAPagar contém os tributos: não imprimir a linha
     function SubtituloTributos: String;
     function LegendaTributos: String;
     function TituloTributosItem: String;
@@ -364,10 +369,51 @@ begin
   Result := TributosPorFora and (TipoDocumento <> rdtNFeSimplificadoTipo2);
 end;
 
+// Sem o vNFTot, só os pagamentos mostram se o ValorAPagar contém os tributos. Com "sem
+// pagamento" ou pagamento posterior não há como saber
+function TACBrNFeReportData.TributosInclusosNoValorAPagar: Boolean;
+var
+  LCobrado, LDiferenca: Currency;
+begin
+  Result := (FNFe.Total.vNFTot > 0) or TributosPorFora;
+  if Result then
+    Exit;
+
+  LCobrado := ValorCobrado;
+  LDiferenca := LCobrado - FNFe.Total.ICMSTot.vNF;
+
+  Result := (LCobrado > 0) and (Abs(LDiferenca) <= cToleranciaTotal);
+end;
+
+// True quando os tributos totais do XML fecham somente sem os itens com indTot = 0.
+// Se não for possível confirmar, todos os itens são considerados
+function TACBrNFeReportData.IgnoraItensForaDoTotal: Boolean;
+var
+  LTotal, LTodos, LSomaTotal, LValor: Currency;
+  I: Integer;
+begin
+  LTotal := TributosTotais;
+  LTodos := 0;
+  LSomaTotal := 0;
+
+  for I := 0 to QuantidadeItens - 1 do
+  begin
+    LValor := TributosItem(FNFe.Det[I]);
+    LTodos := LTodos + LValor;
+
+    if FNFe.Det[I].Prod.IndTot = itSomaTotalNFe then
+      LSomaTotal := LSomaTotal + LValor;
+  end;
+
+  Result := (Abs(LTodos - LTotal) > cToleranciaTotal) and
+            (Abs(LSomaTotal - LTotal) <= cToleranciaTotal);
+end;
+
 function TACBrNFeReportData.Totais: TACBrNFeReportDataTotais;
 var
   LTot: TICMSTot;
   LXML, LComercial: TACBrNFeReportDataItem;
+  LIgnoraForaDoTotal: Boolean;
   I: Integer;
 begin
   LTot := FNFe.Total.ICMSTot;
@@ -389,9 +435,14 @@ begin
   if not UsaValorComercial then
     Exit;
 
+  LIgnoraForaDoTotal := IgnoraItensForaDoTotal;
+
   // soma só a diferença de cada item, para preservar os totais do XML
   for I := 0 to QuantidadeItens - 1 do
   begin
+    if LIgnoraForaDoTotal and (FNFe.Det[I].Prod.IndTot = itNaoSomaTotalNFe) then
+      Continue;
+
     LXML := ItemXML(I);
     LComercial := ItemComercial(I);
 
@@ -494,7 +545,10 @@ end;
 
 function TACBrNFeReportData.SubtituloTributos: String;
 begin
-  Result := ACBrStr('(Já incluídos no valor a pagar)');
+  Result := '';
+
+  if TributosInclusosNoValorAPagar then
+    Result := ACBrStr('(Já incluídos no valor a pagar)');
 end;
 
 function TACBrNFeReportData.LegendaTributos: String;
@@ -715,6 +769,7 @@ var
   LTotais: TACBrNFeReportDataTotais;
   LXML, LComercial: TACBrNFeReportDataItem;
   LAjuste, LSeguro: Currency;
+  LvSeg, LvOutro: Double;
   I: Integer;
 begin
   FillChar(ATotais, SizeOf(ATotais), 0);
@@ -747,8 +802,10 @@ begin
 
     LAjuste := LComercial.Acrescimo - LXML.Acrescimo;
     LSeguro := 0;
-    if (LProd.vSeg + LProd.vOutro) > 0 then
-      LSeguro := RoundABNT(LAjuste * LProd.vSeg / (LProd.vSeg + LProd.vOutro), 2);
+    LvSeg := LProd.vSeg;
+    LvOutro := LProd.vOutro;
+    if (LvSeg + LvOutro) > 0 then
+      LSeguro := RoundABNT(LAjuste * LvSeg / (LvSeg + LvOutro), 2);
 
     ATotais.Seguro := ATotais.Seguro + LSeguro;
     ATotais.Outras := ATotais.Outras + LAjuste - LSeguro;
@@ -765,6 +822,11 @@ function TACBrNFeReportData.ExibeIBSCBSMonoReten: Boolean;
 begin
   Result := (FNFe.Total.IBSCBSTot.gMono.vIBSMonoReten > 0) or
             (FNFe.Total.IBSCBSTot.gMono.vCBSMonoReten > 0);
+end;
+
+function TACBrNFeReportData.ExibeCampoFacultativo(const AValor: Double): Boolean;
+begin
+  Result := (AValor > 0);
 end;
 
 end.
