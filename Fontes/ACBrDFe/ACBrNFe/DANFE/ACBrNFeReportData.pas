@@ -145,6 +145,9 @@ type
     function CalcularTroco: Currency;
     function ValorCobrado: Currency;
     function UsaValorComercial: Boolean;
+    function TributosPorForaItem(AIndex: Integer): Boolean;
+    function UsaValorComercialItem(AIndex: Integer): Boolean;
+    function TributosPorForaItens: Currency;
     function TributosInclusosNoValorAPagar: Boolean;
     function TributosTotais: Currency;
     function IgnoraItensForaDoTotal: Boolean;
@@ -164,10 +167,11 @@ type
     constructor Create(ADANFe: TACBrDFeReport; ANFe: TNFe);
 
     function TipoDocumento: TACBrNFeReportDataTipo;
-    // Homologação: sempre. Produção: emissão a partir de 01/01/2027
+    // Homologação: sempre. Produção: emissão a partir de 01/03/2027 (ADI 8053, STF)
     function AplicaRegras2027: Boolean;
     // True quando AplicaRegras2027 e IBS, CBS e IS foram cobrados além do vNF, ou seja, não
-    // estão no vProd. Compara com o vNFTot; se não informado, com os pagamentos
+    // estão no vProd. Compara com o vNFTot; se não informado, com os pagamentos.
+    // Vale para a nota inteira; a decisão por item (TributosPorForaItem) também usa o vItem
     function TributosPorFora: Boolean;
     function Totais: TACBrNFeReportDataTotais;
     // NT 2026.010 itens 4.10 e 4.11: valores comerciais do quadro de totais do modelo 55.
@@ -218,7 +222,10 @@ uses
 
 const
   cToleranciaTotal: Currency = 0.01;
+  // Início das regras em produção: 01/03/2027 (ADI 8053, julgada pelo STF em 21/12/2026)
   cAnoInicioRegras2027 = 2027;
+  cMesInicioRegras2027 = 3;
+  cDiaInicioRegras2027 = 1;
   cRotuloMonoCBS = 'CBS';
   cRotuloMonoIBS = 'IBS';
   cRotuloMonoIBSUF = 'IBS UF';
@@ -336,7 +343,8 @@ end;
 function TACBrNFeReportData.AplicaRegras2027: Boolean;
 begin
   Result := (FNFe.Ide.tpAmb = taHomologacao) or
-            (YearOf(FNFe.Ide.dEmi) >= cAnoInicioRegras2027);
+            (DateOf(FNFe.Ide.dEmi) >= EncodeDate(cAnoInicioRegras2027,
+               cMesInicioRegras2027, cDiaInicioRegras2027));
 end;
 
 { A NT 2025.002 e a NT 2026.008 divergem sobre o vProd conter IBS, CBS e IS. Por isso a
@@ -362,11 +370,75 @@ begin
             (Abs(LDiferenca - LTributos) <= cToleranciaTotal);
 end;
 
+// True quando ao menos um item usa os valores comerciais
+function TACBrNFeReportData.UsaValorComercial: Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+
+  for I := 0 to QuantidadeItens - 1 do
+  begin
+    if UsaValorComercialItem(I) then
+    begin
+      Result := True;
+      Exit;
+    end;
+  end;
+end;
+
+{ A nota pode ter itens com IBS, CBS e IS dentro do vProd e outros com os tributos cobrados
+  por fora. O vItem mostra a situação de cada item, e a rejeição 1094 (vNFTot = soma dos vItem)
+  garante que ele fecha com o total. O item é considerado "por fora" quando a diferença entre o
+  vItem e o valor do item sem tributos é igual aos tributos do item: o vItem também pode somar
+  IPI, ST e outros valores, que não devem ser confundidos com preço de gôndola.
+  Se a nota inteira já foi identificada como "por fora", vale para todos os itens }
+function TACBrNFeReportData.TributosPorForaItem(AIndex: Integer): Boolean;
+var
+  LDet: TDetCollectionItem;
+  LTributos, LDiferenca: Currency;
+begin
+  Result := False;
+
+  if not AplicaRegras2027 then
+    Exit;
+
+  if TributosPorFora then
+  begin
+    Result := True;
+    Exit;
+  end;
+
+  LDet := FNFe.Det[AIndex];
+  if LDet.vItem <= 0 then
+    Exit;
+
+  LTributos := TributosItem(LDet);
+  LDiferenca := LDet.vItem - (LDet.Prod.vProd - LDet.Prod.vDesc + LDet.Prod.vFrete +
+                              LDet.Prod.vSeg + LDet.Prod.vOutro);
+
+  Result := (LTributos > 0) and (Abs(LDiferenca - LTributos) <= cToleranciaTotal);
+end;
+
 // O Simplificado Tipo 2 imprime IBS, CBS e IS como linhas somadas ao total. Com o valor
 // comercial nos itens, os tributos apareceriam duas vezes
-function TACBrNFeReportData.UsaValorComercial: Boolean;
+function TACBrNFeReportData.UsaValorComercialItem(AIndex: Integer): Boolean;
 begin
-  Result := TributosPorFora and (TipoDocumento <> rdtNFeSimplificadoTipo2);
+  Result := (TipoDocumento <> rdtNFeSimplificadoTipo2) and TributosPorForaItem(AIndex);
+end;
+
+// Soma dos tributos dos itens cobrados por fora que compõem o total da nota
+function TACBrNFeReportData.TributosPorForaItens: Currency;
+var
+  I: Integer;
+begin
+  Result := 0;
+
+  for I := 0 to QuantidadeItens - 1 do
+  begin
+    if (FNFe.Det[I].Prod.IndTot = itSomaTotalNFe) and TributosPorForaItem(I) then
+      Result := Result + TributosItem(FNFe.Det[I]);
+  end;
 end;
 
 // Sem o vNFTot, só os pagamentos mostram se o ValorAPagar contém os tributos. Com "sem
@@ -375,7 +447,7 @@ function TACBrNFeReportData.TributosInclusosNoValorAPagar: Boolean;
 var
   LCobrado, LDiferenca: Currency;
 begin
-  Result := (FNFe.Total.vNFTot > 0) or TributosPorFora;
+  Result := (FNFe.Total.vNFTot > 0) or TributosPorFora or (TributosPorForaItens > 0);
   if Result then
     Exit;
 
@@ -430,7 +502,7 @@ begin
   else if TributosPorFora then
     Result.ValorAPagar := LTot.vNF + TributosTotais
   else
-    Result.ValorAPagar := LTot.vNF;
+    Result.ValorAPagar := LTot.vNF + TributosPorForaItens;
 
   if not UsaValorComercial then
     Exit;
@@ -441,6 +513,9 @@ begin
   for I := 0 to QuantidadeItens - 1 do
   begin
     if LIgnoraForaDoTotal and (FNFe.Det[I].Prod.IndTot = itNaoSomaTotalNFe) then
+      Continue;
+
+    if not UsaValorComercialItem(I) then
       Continue;
 
     LXML := ItemXML(I);
@@ -460,7 +535,7 @@ end;
 
 function TACBrNFeReportData.Item(AIndex: Integer): TACBrNFeReportDataItem;
 begin
-  if UsaValorComercial then
+  if UsaValorComercialItem(AIndex) then
     Result := ItemComercial(AIndex)
   else
     Result := ItemXML(AIndex);
@@ -758,7 +833,7 @@ begin
   LProd := FNFe.Det[AIndex].Prod;
   Result := LProd.vUnTrib;
 
-  if UsaValorComercial and (LProd.qTrib > 0) then
+  if UsaValorComercialItem(AIndex) and (LProd.qTrib > 0) then
     Result := Item(AIndex).ValorTotal / LProd.qTrib;
 end;
 
@@ -793,6 +868,9 @@ begin
 
   for I := 0 to QuantidadeItens - 1 do
   begin
+    if not UsaValorComercialItem(I) then
+      Continue;
+
     LXML := ItemXML(I);
     LComercial := ItemComercial(I);
     LProd := FNFe.Det[I].Prod;

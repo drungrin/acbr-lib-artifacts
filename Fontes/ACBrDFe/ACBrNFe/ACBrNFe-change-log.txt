@@ -44,6 +44,23 @@ Símbolo : Significado
 [*]     : Recurso modificado/melhorado
 [-]     : Correção de Bug (assim esperamos)
 
+21/12/2026
+-- ACBrNFeReportData.pas --
+Tarefa: ACBR-10414
+[-] Corrigido o preço de gôndola (valores com IBS, CBS e IS incluídos) em notas com itens de tributação mista: a identificação dos tributos cobrados fora do vProd passa a ser feita por item, com base no vItem. Sem vItem, continua valendo a regra pela nota inteira.
+[*] Totais, valor unitário tributável e totais comerciais do DANFE NF-e passam a aplicar o rateio dos tributos somente aos itens com tributos cobrados por fora.
+[*] Sem vNFTot, o Valor a Pagar passa a incluir os tributos dos itens identificados pelo vItem.
+   Por: Diego Folieni
+-- ACBrNFeReportData --
+[*] As regras de 2027 do DANFE (tributos meramente informativos e valores com IBS, CBS e IS) passam
+    a valer em produção para emissão a partir de 01/03/2027, e não mais 01/01/2027, conforme a
+    ADI 8053, julgada pelo STF em 21/12/2026. Em homologação continuam valendo sempre.
+   Por: Victor H Gonzales - Pandaaa
+-- ACBrNFeDANFeRTC --
+[-] ACBR-10365 - DANFE RTC: item sem grupo ICMS (NF-e de débito/crédito, finNFe 5/6) não imprime mais "0" no CST
+   Por: kcaneva
+   Veja: https://www.projetoacbr.com.br/forum/topic/96316-acbr-10365-danfe-rtc-fortes-cst-impresso-como-0-em-item-sem-grupo-icms-nf-e-de-d%C3%A9bito-finnfe-6/
+
 18/12/2026
 -- ACBrNFeDANFeFPDFRTC --
 [+] #ACBR-10413 - DANFE RTC (FPDF) adequado à NT 2026.010 v1.10 (regras transitórias do DANFE com
